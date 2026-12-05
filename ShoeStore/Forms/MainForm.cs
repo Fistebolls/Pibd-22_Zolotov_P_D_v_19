@@ -6,17 +6,26 @@ public class MainForm : Form
     private readonly Func<ShoeListForm> _shoeListFormFactory;
     private readonly Func<ReceiptListForm> _receiptListFormFactory;
     private readonly Func<SaleListForm> _saleListFormFactory;
+    private readonly Func<ReferencesReportForm> _referencesReportFormFactory;
+    private readonly Func<ShoeMovementReportForm> _shoeMovementReportFormFactory;
+    private readonly Func<SalesByCategoryReportForm> _salesByCategoryReportFormFactory;
 
     public MainForm(
         Func<ManufacturerListForm> manufacturerListFormFactory,
         Func<ShoeListForm> shoeListFormFactory,
         Func<ReceiptListForm> receiptListFormFactory,
-        Func<SaleListForm> saleListFormFactory)
+        Func<SaleListForm> saleListFormFactory,
+        Func<ReferencesReportForm> referencesReportFormFactory,
+        Func<ShoeMovementReportForm> shoeMovementReportFormFactory,
+        Func<SalesByCategoryReportForm> salesByCategoryReportFormFactory)
     {
         _manufacturerListFormFactory = manufacturerListFormFactory;
         _shoeListFormFactory = shoeListFormFactory;
         _receiptListFormFactory = receiptListFormFactory;
         _saleListFormFactory = saleListFormFactory;
+        _referencesReportFormFactory = referencesReportFormFactory;
+        _shoeMovementReportFormFactory = shoeMovementReportFormFactory;
+        _salesByCategoryReportFormFactory = salesByCategoryReportFormFactory;
 
         InitializeLayout();
     }
@@ -36,6 +45,9 @@ public class MainForm : Form
         operationsMenuItem.DropDownItems.Add("Продажа товара", null, (_, _) => ShowDialogForm(_saleListFormFactory));
 
         var reportsMenuItem = new ToolStripMenuItem("Отчеты");
+        reportsMenuItem.DropDownItems.Add("Выгрузка справочников (Word)", null, (_, _) => ShowDialogForm(_referencesReportFormFactory));
+        reportsMenuItem.DropDownItems.Add("Движение обуви за период (Excel)", null, (_, _) => ShowDialogForm(_shoeMovementReportFormFactory));
+        reportsMenuItem.DropDownItems.Add("Продажи по категориям (PDF)", null, (_, _) => ShowDialogForm(_salesByCategoryReportFormFactory));
 
         var menuStrip = new MenuStrip();
         menuStrip.Items.Add(referencesMenuItem);
