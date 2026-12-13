@@ -1,9 +1,14 @@
+using System.Diagnostics;
+
 namespace ShoeStore.Forms;
 
 internal static class FormHelper
 {
     private const string WarningCaption = "Проверка данных";
     private const string ConfirmCaption = "Подтверждение";
+    private const string ErrorCaption = "Ошибка";
+    private const string InfoCaption = "Информация";
+    private const string ReportCaption = "Отчет сформирован";
 
     public static DataGridView CreateReadOnlyGrid()
     {
@@ -132,9 +137,48 @@ internal static class FormHelper
         form.Controls.Add(layout);
     }
 
+    public static string? AskSaveFilePath(string description, string extension, string defaultFileName)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Сохранение отчета",
+            Filter = $"{description} (*.{extension})|*.{extension}",
+            DefaultExt = extension,
+            AddExtension = true,
+            FileName = defaultFileName,
+            OverwritePrompt = true
+        };
+
+        return dialog.ShowDialog() == DialogResult.OK ? dialog.FileName : null;
+    }
+
+    public static void OfferToOpenFile(string filePath)
+    {
+        var answer = MessageBox.Show(
+            $"Отчет сохранен:{Environment.NewLine}{filePath}{Environment.NewLine}{Environment.NewLine}Открыть файл?",
+            ReportCaption,
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Information);
+
+        if (answer == DialogResult.Yes)
+        {
+            Process.Start(new ProcessStartInfo(filePath) { UseShellExecute = true });
+        }
+    }
+
     public static void ShowWarning(string message)
     {
         MessageBox.Show(message, WarningCaption, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+    }
+
+    public static void ShowError(string message)
+    {
+        MessageBox.Show(message, ErrorCaption, MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    public static void ShowInfo(string message)
+    {
+        MessageBox.Show(message, InfoCaption, MessageBoxButtons.OK, MessageBoxIcon.Information);
     }
 
     public static bool Confirm(string message)

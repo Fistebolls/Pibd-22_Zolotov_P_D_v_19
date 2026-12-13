@@ -3,6 +3,7 @@ using Serilog;
 using ShoeStore.Data;
 using ShoeStore.Forms;
 using ShoeStore.Repositories;
+using ShoeStore.Reports;
 
 namespace ShoeStore.Infrastructure;
 
@@ -14,6 +15,7 @@ public static class ContainerConfigurator
 
         RegisterInfrastructure(builder);
         RegisterRepositories(builder);
+        RegisterReports(builder);
         RegisterForms(builder);
 
         return builder.Build();
@@ -33,6 +35,13 @@ public static class ContainerConfigurator
         builder.RegisterType<SaleRepository>().As<ISaleRepository>().InstancePerDependency();
     }
 
+    private static void RegisterReports(ContainerBuilder builder)
+    {
+        builder.RegisterType<ReferencesWordReport>().As<IReferencesReport>().InstancePerDependency();
+        builder.RegisterType<ShoeMovementExcelReport>().As<IShoeMovementReport>().InstancePerDependency();
+        builder.RegisterType<SalesByCategoryPdfReport>().As<ISalesByCategoryReport>().InstancePerDependency();
+    }
+
     private static void RegisterForms(ContainerBuilder builder)
     {
         builder.RegisterType<MainForm>().AsSelf().ExternallyOwned();
@@ -44,5 +53,8 @@ public static class ContainerConfigurator
         builder.RegisterType<ReceiptCreateForm>().AsSelf().ExternallyOwned();
         builder.RegisterType<SaleListForm>().AsSelf().ExternallyOwned();
         builder.RegisterType<SaleCreateForm>().AsSelf().ExternallyOwned();
+        builder.RegisterType<ReferencesReportForm>().AsSelf().ExternallyOwned();
+        builder.RegisterType<ShoeMovementReportForm>().AsSelf().ExternallyOwned();
+        builder.RegisterType<SalesByCategoryReportForm>().AsSelf().ExternallyOwned();
     }
 }
