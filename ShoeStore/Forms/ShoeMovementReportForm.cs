@@ -34,7 +34,7 @@ public class ShoeMovementReportForm : Form
 
         _shoeComboBox.DisplayMember = nameof(ShoeOption.Title);
         _shoeComboBox.DataSource = shoeOptions;
-        _shoeComboBox.SelectedIndex = shoeOptions[0];
+        _shoeComboBox.SelectedItem = shoeOptions[0];
 
         var generateButton = FormHelper.CreateButton("Сформировать");
         generateButton.Click += OnGenerateClick;
