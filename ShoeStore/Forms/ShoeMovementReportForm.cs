@@ -1,3 +1,5 @@
+using ShoeStore.Models;
+using ShoeStore.Repositories;
 using ShoeStore.Reports;
 
 namespace ShoeStore.Forms;
@@ -18,9 +20,19 @@ public class ShoeMovementReportForm : Form
         Value = DateTime.Today
     };
 
-    public ShoeMovementReportForm(IShoeMovementReport report)
+    private readonly ComboBox _shoeComboBox = new()
+    {
+        DropDownStyle = ComboBoxStyle.DropDownList,
+        Width = 280
+    };
+
+    public ShoeMovementReportForm(IShoeMovementReport report, IShoeRepository shoeRepository)
     {
         _report = report;
+
+        _shoeComboBox.DisplayMember = nameof(ShoeOption.Title);
+        _shoeComboBox.DataSource = ShoeOption.CreateList(shoeRepository.GetAll());
+        _shoeComboBox.SelectedIndex = 0; // «Вся обувь» по умолчанию
 
         var generateButton = FormHelper.CreateButton("Сформировать");
         generateButton.Click += OnGenerateClick;
@@ -34,7 +46,8 @@ public class ShoeMovementReportForm : Form
             generateButton,
             closeButton,
             ("Дата начала:", _dateFromPicker),
-            ("Дата окончания:", _dateToPicker));
+            ("Дата окончания:", _dateToPicker),
+            ("Обувь:", _shoeComboBox));   // <-- новый пункт
     }
 
     private void OnGenerateClick(object? sender, EventArgs e)
@@ -48,7 +61,16 @@ public class ShoeMovementReportForm : Form
             return;
         }
 
-        var filePath = FormHelper.AskSaveFilePath("Книга Excel", "xlsx", $"Движение_обуви_{dateFrom:yyyyMMdd}_{dateTo:yyyyMMdd}");
+        var selected = _shoeComboBox.SelectedItem as ShoeOption;
+        int? shoeId = selected is null || selected.Id == ShoeOption.All.Id
+            ? null
+            : selected.Id;
+
+        var suffix = shoeId is null ? "все" : $"обувь_{shoeId}";
+        var filePath = FormHelper.AskSaveFilePath(
+            "Книга Excel",
+            "xlsx",
+            $"Движение_обуви_{dateFrom:yyyyMMdd}_{dateTo:yyyyMMdd}_{suffix}");
 
         if (filePath is null)
         {
@@ -59,7 +81,7 @@ public class ShoeMovementReportForm : Form
 
         try
         {
-            created = _report.Create(filePath, dateFrom, dateTo);
+            created = _report.Create(filePath, dateFrom, dateTo, shoeId);
         }
         catch (Exception exception)
         {
@@ -69,7 +91,10 @@ public class ShoeMovementReportForm : Form
 
         if (!created)
         {
-            FormHelper.ShowInfo("За выбранный период поступлений и продаж нет. Файл не создан.");
+            var hint = shoeId is null
+                ? "За выбранный период поступлений и продаж нет."
+                : "За выбранный период по выбранной обуви поступлений и продаж нет.";
+            FormHelper.ShowInfo($"{hint} Файл не создан.");
             return;
         }
 
