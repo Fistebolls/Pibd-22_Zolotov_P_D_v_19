@@ -49,9 +49,18 @@ public class ReceiptRepository : RepositoryBase, IReceiptRepository
         {
             using var transaction = Context.Database.BeginTransaction();
 
-            Context.Receipts.Add(receipt);
-            Context.SaveChanges();
-            transaction.Commit();
+            try
+            {
+                Context.Receipts.Add(receipt);
+                Context.SaveChanges();
+                transaction.Commit();
+            }
+            catch
+            {
+                Logger.Warning("Транзакция создания поступления отменена (rollback)");
+                transaction.Rollback();
+                throw;
+            }
         });
 
         Logger.Information("Поступление создано, номер {Id}", receipt.Id);
