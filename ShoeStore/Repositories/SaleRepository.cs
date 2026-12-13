@@ -54,9 +54,18 @@ public class SaleRepository : RepositoryBase, ISaleRepository
         {
             using var transaction = Context.Database.BeginTransaction();
 
-            Context.Sales.Add(sale);
-            Context.SaveChanges();
-            transaction.Commit();
+            try
+            {
+                Context.Sales.Add(sale);
+                Context.SaveChanges();
+                transaction.Commit();
+            }
+            catch
+            {
+                Logger.Warning("Транзакция создания продажи отменена (rollback)");
+                transaction.Rollback();
+                throw;
+            }
         });
 
         Logger.Information("Продажа создана, номер {Id}", sale.Id);
