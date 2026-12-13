@@ -30,9 +30,11 @@ public class ShoeMovementReportForm : Form
     {
         _report = report;
 
+        var shoeOptions = ShoeOption.CreateList(shoeRepository.GetAll());
+
         _shoeComboBox.DisplayMember = nameof(ShoeOption.Title);
-        _shoeComboBox.DataSource = ShoeOption.CreateList(shoeRepository.GetAll());
-        _shoeComboBox.SelectedIndex = 0; // «Вся обувь» по умолчанию
+        _shoeComboBox.DataSource = shoeOptions;
+        _shoeComboBox.SelectedIndex = shoeOptions[0];
 
         var generateButton = FormHelper.CreateButton("Сформировать");
         generateButton.Click += OnGenerateClick;
@@ -47,7 +49,7 @@ public class ShoeMovementReportForm : Form
             closeButton,
             ("Дата начала:", _dateFromPicker),
             ("Дата окончания:", _dateToPicker),
-            ("Обувь:", _shoeComboBox));   // <-- новый пункт
+            ("Обувь:", _shoeComboBox));
     }
 
     private void OnGenerateClick(object? sender, EventArgs e)

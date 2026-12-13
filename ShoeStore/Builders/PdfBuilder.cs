@@ -76,8 +76,6 @@ public sealed class PdfBuilder
             Width = Unit.FromCentimeter(15),
             Height = Unit.FromCentimeter(9)
         };
-        chart.Font.Name = "Arial";
-        chart.Font.Size = 10;
 
         var series = chart.SeriesCollection.AddSeries();
         var xSeries = chart.XValues.AddXSeries();
